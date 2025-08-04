@@ -1,0 +1,110 @@
+python -m venv env1 -- env isimli bi virtual environment oluşturur
+
+env1\Scripts\activate.bat -- environment activate olur
+
+Djangoyu install etmeden önce environmentı activate et 
+
+proje başlatmak için
+django-admin satrtproject 'proje adı'
+
+app oluşturmak için python manage.py startapp oluşturacağın appin adı
+
+djangoda url yönlendirmeleri genellikle proje seviyesinde  ve uygulama seviyesinde olmak üzere ikiye ayrılır members içinde url dosyası oluşturduktan sonra ana proje içindeki url dosyasına members içindeki url dosyasını tanıtman lazım bu yüzden proje dosyasındaki url dosyasına aşağıdaki işlemler yapılmalı
+from django.urls import include, path  # include eklenmeli
+Bu sayede, farklı uygulamaların URLlerini projeye dahil edebiliriz.
+
+path('', include('home.urls')),  # Ana sayfayı "home" uygulamasına yönlendirir
+boş tırnaklar anasayfayı temsil eder 
+path adrese (burdaki adres 127.0.0.1:8000/) giren kullanıcıların nereye yönlendirileceğini belirler
+
+template eklediğin modify the view
+"""from django.template import loader
+template = loader.get_template('firsttemplate')"""
+
+model üzerinde yaptığın her değişiklikte migrate yap 
+
+model create etmek için uygulama klasörünün içindeki model dosyasını kullan 
+bu proje için Member classı oluştur 
+
+Now when we have described a Model in the models.py file, we must run a command to actually create the table in the database
+projenin olduğu dizine
+ """python manage.py makemigrations members"""
+  komutunu ver
+  oluşturduğu memebersı kaydetmen için migrate kullanmayı unutma
+
+
+oluşturduğumuz tableı doldurmak için
+"""
+python manage.py shell
+"""
+>>> simgesinden sonra""" from members.models import Member"""
+boş member tablosuna bakmak için"""Member.objects.all()"""
+
+tablea yeni kayıt eklemek için
+#member= Member(firstname= 'Seda', lastname= 'Seker')
+#member.save()
+
+tablonun içerik alıp almadığını görmek için
+Member.objects.all().values()
+
+multiple kayıt aşağıdaki gibi yapılır
+>>> member1 = Member(firstname='Tobias', lastname='Refsnes')
+>>> member2 = Member(firstname='Linus', lastname='Refsnes')
+>>> member3 = Member(firstname='Lene', lastname='Refsnes')
+>>> member4 = Member(firstname='Stale', lastname='Refsnes')
+>>> member5 = Member(firstname='Jane', lastname='Doe')
+>>> members_list = [member1, member2, member3, member4, member5]
+>>> for x in members_list:
+...   x.save() -- after hit the enter do it again for exit the for loop
+
+>>> from members.models import Member
+>>> x = Member.objects.all()[4]
+>>> x.firstname = "Stalikken"
+>>> x.delete()
+>>> x.save()
+
+modelde yeni oluşturduğun kısımlar için makemigrate yapmayı unutma her makemigrate yapmandan sonra bi de migrate yap
+
+yeni data eklemek için
+python manage.py shell
+>>> from members.models import Member
+>>> x = Member.objects.all()[0]
+>>> x.phone = 5551234
+>>> x.joined_date = '2022-01-05'
+>>> x.save()
+
+template oluşturduğun zaman önce view sonra url ekle
+
+oluşturduğun modelin admin sayfasında görünmesi için admin dosyasına modeli eklemelisin
+
+admin sayfasında kullanıcı adı soyadı olarak gözükmesi için iki seçenek var 
+1)models dosaysındakş Member modelinin içine 
+"""
+  def __str__(self):
+    return f"{self.firstname} {self.lastname}"
+""" fonksiyonunu ekle
+
+)))))))))))//! SHELL DEN DOSYA DİZİNİNE DÖNMEK İÇİN exit() YAPMAN YETER !//
+
+2)admin dosyasına
+class MemberAdmin(admin.ModelAdmin):
+  list_display = ("firstname", "lastname", "joined_date",)
+classı oluştur ve register içine Member_admin eklmeyi unutma
+
+
+staticfile kullanılabilmesi için bazı ayarları değiştirmen gerek
+
+STATIC_ROOT = BASE_DIR / 'productionfiles'
+
+STATIC_URL = 'static/'
+
+#Add this in your settings.py file:
+STATICFILES_DIRS = [
+    BASE_DIR / 'mystaticfiles'
+]
+
+
+global static kullanılabilmesi için templatin başında çağır
+{% load static %}
+sonra da refer et
+<link rel="stylesheet" href="{% static 'myglobal.css' %}">
